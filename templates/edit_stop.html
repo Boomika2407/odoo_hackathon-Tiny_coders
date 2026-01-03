@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Edit Stop - {{ stop.city }}{% endblock %}
+{% block content %}
+<h1>Edit Stop: {{ stop.city }}</h1>
+
+<div class="card" style="max-width: 600px; margin: 30px auto;">
+    <form method="POST">
+        <div class="form-group">
+            <label for="city">City *</label>
+            <input type="text" name="city" id="city" value="{{ stop.city }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="country">Country</label>
+            <input type="text" name="country" id="country" value="{{ stop.country }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="arrival_date">Arrival Date *</label>
+            <input type="date" name="arrival_date" id="arrival_date" value="{{ stop.arrival_date.strftime('%Y-%m-%d') }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="departure_date">Departure Date *</label>
+            <input type="date" name="departure_date" id="departure_date" value="{{ stop.departure_date.strftime('%Y-%m-%d') }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="stop_budget">Stop Budget ($)</label>
+            <input type="number" name="stop_budget" id="stop_budget" step="0.01" value="{{ stop.stop_budget }}">
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-success" style="flex: 1;">Update Stop</button>
+            <a href="{{ url_for('trip_dashboard', trip_id=trip.id) }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Edit Trip - GlobeTrotter{% endblock %}
+{% block content %}
+<h1>Edit Trip</h1>
+
+<div class="card" style="max-width: 600px; margin: 30px auto;">
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="name">Trip Name *</label>
+            <input type="text" name="name" id="name" value="{{ trip.name }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="start_date">Start Date *</label>
+            <input type="date" name="start_date" id="start_date" value="{{ trip.start_date.strftime('%Y-%m-%d') }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="end_date">End Date *</label>
+            <input type="date" name="end_date" id="end_date" value="{{ trip.end_date.strftime('%Y-%m-%d') }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea name="description" id="description">{{ trip.description }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="total_budget">Total Budget ($)</label>
+            <input type="number" name="total_budget" id="total_budget" step="0.01" value="{{ trip.total_budget }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="cover_photo">Cover Photo</label>
+            <input type="file" name="cover_photo" id="cover_photo" accept="image/*">
+            <small>Current: {{ trip.cover_photo }}</small>
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-success" style="flex: 1;">Update Trip</button>
+            <a href="{{ url_for('trip_dashboard', trip_id=trip.id) }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

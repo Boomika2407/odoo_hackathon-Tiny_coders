@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Edit Activity - {{ activity.name }}{% endblock %}
+{% block content %}
+<h1>Edit Activity: {{ activity.name }}</h1>
+
+<div class="card" style="max-width: 600px; margin: 30px auto;">
+    <form method="POST">
+        <div class="form-group">
+            <label for="name">Activity Name *</label>
+            <input type="text" name="name" id="name" value="{{ activity.name }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea name="description" id="description">{{ activity.description }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="cost">Cost ($)</label>
+            <input type="number" name="cost" id="cost" step="0.01" value="{{ activity.cost }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="category">Category *</label>
+            <select name="category" id="category" required>
+                <option value="transport" {% if activity.category == 'transport' %}selected{% endif %}>🚗 Transport</option>
+                <option value="stay" {% if activity.category == 'stay' %}selected{% endif %}>🏨 Stay</option>
+                <option value="activities" {% if activity.category == 'activities' %}selected{% endif %}>🎭 Activities</option>
+                <option value="meals" {% if activity.category == 'meals' %}selected{% endif %}>🍽️ Meals</option>
+                <option value="other" {% if activity.category == 'other' %}selected{% endif %}>📦 Other</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="scheduled_time">Scheduled Time</label>
+            <input type="datetime-local" name="scheduled_time" id="scheduled_time" 
+                   value="{% if activity.scheduled_time %}{{ activity.scheduled_time.strftime('%Y-%m-%dT%H:%M') }}{% endif %}">
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-success" style="flex: 1;">Update Activity</button>
+            <a href="{{ url_for('trip_dashboard', trip_id=trip.id) }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

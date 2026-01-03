@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Budget - {{ trip.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Budget Breakdown: {{ trip.name }}</h1>
+
+    <!-- Precompute gradient colors safely -->
+    {% if over_budget %}
+        {% set color1 = "#e74c3c" %}
+        {% set color2 = "#c0392b" %}
+    {% else %}
+        {% set color1 = "#4facfe" %}
+        {% set color2 = "#00f2fe" %}
+    {% endif %}
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card text-center text-white shadow-sm" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body">
+                    <h3>${{ "%.2f"|format(trip.total_budget) }}</h3>
+                    <p>Total Budget</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center text-white shadow-sm" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="card-body">
+                    <h3>${{ "%.2f"|format(total_spent) }}</h3>
+                    <p>Total Spent ({{ "%.1f"|format(total_spent / trip.total_budget * 100 if trip.total_budget > 0 else 0) }}%)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <!-- Safe gradient card -->
+            <div class="card text-center text-white shadow-sm" style="background: linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%);">
+  <!-- Card content goes here -->
+  <div class="card-body">
+    <h5 class="card-title">Gradient Card Title</h5>
+    <p class="card-text">Some example text for the card.</p>
+  </div>
+</div>
+
+                <div class="card-body">
+                    <h3>${{ "%.2f"|format(remaining) }}</h3>
+                    <p>{% if over_budget %}Over Budget!{% else %}Remaining{% endif %}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Over Budget Alert -->
+    {% if over_budget %}
+    <div class="alert alert-danger shadow-sm">
+        <strong>⚠️ Budget Alert!</strong> You have exceeded your budget by ${{ "%.2f"|format(-remaining) }}. Consider adjusting your planned activities or increasing your budget.
+    </div>
+    {% endif %}
+
+    <!-- Category Breakdown -->
+    <h2 class="mt-5 mb-3">Category Breakdown</h2>
+    <div class="card shadow-sm mb-4">
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Percentage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>🚗 Transport</td>
+                        <td>${{ "%.2f"|format(category_breakdown.transport) }}</td>
+                        <td>{{ "%.1f"|format(category_breakdown.transport / total_spent * 100 if total_spent > 0 else 0) }}%</td>
+                    </tr>
+                    <tr>
+                        <td>🏨 Stay</td>
+                        <td>${{ "%.2f"|format(category_breakdown.stay) }}</td>
+                        <td>{{ "%.1f"|format(category_breakdown.stay / total_spent * 100 if total_spent > 0 else 0) }}%</td>
+                    </tr>
+                    <tr>
+                        <td>🎭 Activities</td>
+                        <td>${{ "%.2f"|format(category_breakdown.activities) }}</td>
+                        <td>{{ "%.1f"|format(category_breakdown.activities / total_spent * 100 if total_spent > 0 else 0) }}%</td>
+                    </tr>
+                    <tr>
+                        <td>🍽️ Meals</td>
+                        <td>${{ "%.2f"|format(category_breakdown.meals) }}</td>
+                        <td>{{ "%.1f"|format(category_breakdown.meals / total_spent * 100 if total_spent > 0 else 0) }}%</td>
+                    </tr>
+                    <tr>
+                        <td>📦 Other</td>
+                        <td>${{ "%.2f"|format(category_breakdown.other) }}</td>
+                        <td>{{ "%.1f"|format(category_breakdown.other / total_spent * 100 if total_spent > 0 else 0) }}%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- All Activities Table -->
+    <h2 class="mt-5 mb-3">All Activities</h2>
+    <div class="card shadow-sm mb-4">
+        {% if activity_list %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Activity</th>
+                        <th>Stop</th>
+                        <th>Category</th>
+                        <th>Cost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in activity_list %}
+                    <tr>
+                        <td>{{ item.name }}</td>
+                        <td>{{ item.stop }}</td>
+                        <td>{{ item.category }}</td>
+                        <td>${{ "%.2f"|format(item.cost) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-muted py-5">No activities added yet.</p>
+        {% endif %}
+    </div>
+
+    <!-- Back Button -->
+    <div class="mb-5">
+        <a href="{{ url_for('trip_dashboard', trip_id=trip.id) }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

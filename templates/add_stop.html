@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Add Stop - {{ trip.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Add Stop to {{ trip.name }}</h1>
+
+    <div class="card shadow-sm" style="max-width: 600px; margin: 0 auto; padding: 20px;">
+        <form method="POST">
+            <div class="mb-3">
+                <label for="city" class="form-label">City *</label>
+                <input type="text" name="city" id="city" class="form-control" placeholder="e.g., Paris" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="country" class="form-label">Country</label>
+                <input type="text" name="country" id="country" class="form-control" placeholder="e.g., France">
+            </div>
+
+            <div class="mb-3">
+                <label for="arrival_date" class="form-label">Arrival Date *</label>
+                <input type="date" name="arrival_date" id="arrival_date" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="departure_date" class="form-label">Departure Date *</label>
+                <input type="date" name="departure_date" id="departure_date" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="stop_budget" class="form-label">Stop Budget ($)</label>
+                <input type="number" name="stop_budget" id="stop_budget" class="form-control" step="0.01" placeholder="0.00">
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success flex-fill">Add Stop</button>
+                <a href="{{ url_for('trip_dashboard', trip_id=trip.id) }}" class="btn btn-secondary flex-fill">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

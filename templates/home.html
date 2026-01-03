@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Home - GlobeTrotter{% endblock %}
+{% block content %}
+<h1>Welcome, {{ user.name }}! 👋</h1>
+
+<div class="grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 30px;">
+    <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <h3>{{ all_trips|length }}</h3>
+        <p>Total Trips</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+        <h3>${{ "%.2f"|format(total_budget) }}</h3>
+        <p>Total Budget</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+        <h3>${{ "%.2f"|format(total_spent) }}</h3>
+        <p>Total Spent</p>
+    </div>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin: 30px 0 20px 0;">
+    <h2>Upcoming Trips</h2>
+    <a href="{{ url_for('add_trip') }}" class="btn btn-primary">+ Plan New Trip</a>
+</div>
+
+{% if trips %}
+<div class="grid">
+    {% for trip in trips %}
+    <div class="card">
+        <h3>{{ trip.name }}</h3>
+        <p><strong>📅</strong> {{ trip.start_date.strftime('%b %d, %Y') }} - {{ trip.end_date.strftime('%b %d, %Y') }}</p>
+        <p><strong>💰 Budget:</strong> ${{ "%.2f"|format(trip.total_budget) }}</p>
+        <p><strong>📍 Stops:</strong> {{ trip.stops|length }}</p>
+        <div style="margin-top: 15px;">
+            <a href="{{ url_for('trip_dashboard', trip_id=trip.id) }}" class="btn btn-primary" style="margin-right: 10px;">View</a>
+            <a href="{{ url_for('edit_trip', trip_id=trip.id) }}" class="btn btn-warning">Edit</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 40px;">
+    <h3>No upcoming trips yet</h3>
+    <p style="color: #666; margin: 20px 0;">Start planning your next adventure!</p>
+    <a href="{{ url_for('add_trip') }}" class="btn btn-primary">Create Your First Trip</a>
+</div>
+{% endif %}
+
+<h2 style="margin-top: 40px; margin-bottom: 20px;">Recommended Destinations</h2>
+<div class="grid">
+    {% for dest in recommended %}
+    <div class="card">
+        <h3>{{ dest.name }}, {{ dest.country }}</h3>
+        <p><strong>Cost Index:</strong> {{ dest.cost_index }}</p>
+        <p><strong>Popularity:</strong> {{ dest.popularity }}/100</p>
+        <a href="{{ url_for('explore') }}?q={{ dest.name }}" class="btn btn-secondary">Explore</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

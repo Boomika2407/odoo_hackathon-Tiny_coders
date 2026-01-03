@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Add Activity - {{ stop.city }}{% endblock %}
+{% block content %}
+<h1>Add Activity to {{ stop.city }}</h1>
+
+<div class="card" style="max-width: 600px; margin: 30px auto;">
+    <form method="POST">
+        <div class="form-group">
+            <label for="name">Activity Name *</label>
+            <input type="text" name="name" id="name" placeholder="e.g., Visit Eiffel Tower" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="description">Description</label>
+            <textarea name="description" id="description" placeholder="Add details about this activity..."></textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="cost">Cost ($)</label>
+            <input type="number" name="cost" id="cost" step="0.01" placeholder="0.00">
+        </div>
+        
+        <div class="form-group">
+            <label for="category">Category *</label>
+            <select name="category" id="category" required>
+                <option value="transport">🚗 Transport</option>
+                <option value="stay">🏨 Stay</option>
+                <option value="activities">🎭 Activities</option>
+                <option value="meals">🍽️ Meals</option>
+                <option value="other">📦 Other</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="scheduled_time">Scheduled Time (optional)</label>
+            <input type="datetime-local" name="scheduled_time" id="scheduled_time">
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-success" style="flex: 1;">Add Activity</button>
+            <a href="{{ url_for('trip_dashboard', trip_id=trip.id) }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

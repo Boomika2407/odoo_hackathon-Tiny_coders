@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Calendar - {{ trip.name }}{% endblock %}
+{% block content %}
+<h1>📅 Trip Calendar: {{ trip.name }}</h1>
+<p style="color: #666; margin-bottom: 30px;">
+    {{ trip.start_date.strftime('%B %d, %Y') }} - {{ trip.end_date.strftime('%B %d, %Y') }}
+</p>
+
+<div style="margin-bottom: 20px;">
+    <a href="{{ url_for('trip_dashboard', trip_id=trip.id) }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<div style="max-width: 900px; margin: 0 auto;">
+    {% for day in timeline_data %}
+    <div class="card" style="margin-bottom: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; margin-bottom: 15px;">
+            <div>
+                <h3 style="margin: 0;">{{ day.date.strftime('%A, %B %d, %Y') }}</h3>
+                <p style="color: #666; margin: 5px 0 0 0;">Day {{ loop.index }} of {{ timeline_data|length }}</p>
+            </div>
+            <div>
+                {% if day.stops %}
+                    {% for stop in day.stops %}
+                    <span style="background: #3498db; color: white; padding: 5px 10px; border-radius: 15px; font-size: 14px; margin-left: 5px;">
+                        📍 {{ stop.city }}
+                    </span>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if day.activities %}
+        <h4 style="margin-bottom: 10px;">Activities:</h4>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            {% for activity in day.activities %}
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; border-left: 4px solid #3498db;">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <strong>{{ activity.name }}</strong>
+                        {% if activity.scheduled_time %}
+                        <span style="color: #666; font-size: 14px; margin-left: 10px;">
+                            🕐 {{ activity.scheduled_time.strftime('%I:%M %p') }}
+                        </span>
+                        {% endif %}
+                        <p style="color: #666; margin: 5px 0 0 0;">{{ activity.description[:100] }}{% if activity.description|length > 100 %}...{% endif %}</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <span style="background: #27ae60; color: white; padding: 3px 8px; border-radius: 3px; font-size: 12px;">
+                            {{ activity.category }}
+                        </span>
+                        <p style="margin: 5px 0 0 0; font-weight: bold;">${{ "%.2f"|format(activity.cost) }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="color: #999; text-align: center; padding: 20px;">No activities scheduled for this day</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

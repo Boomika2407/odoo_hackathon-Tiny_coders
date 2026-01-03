@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}User Management - GlobeTrotter{% endblock %}
+{% block content %}
+<h1>👥 User Management</h1>
+
+<div style="margin-bottom: 20px;">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Joined</th>
+                <th>Admin</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.id }}</td>
+                <td>{{ u.name }}</td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.created_at.strftime('%b %d, %Y') }}</td>
+                <td>
+                    {% if u.is_admin %}
+                    <span style="background: #27ae60; color: white; padding: 3px 8px; border-radius: 3px; font-size: 12px;">Yes</span>
+                    {% else %}
+                    <span style="background: #95a5a6; color: white; padding: 3px 8px; border-radius: 3px; font-size: 12px;">No</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <form method="POST" action="{{ url_for('admin_toggle_admin', user_id=u.id) }}" style="display: inline;">
+                        <button type="submit" class="btn btn-warning" style="padding: 5px 10px; font-size: 12px;">
+                            {% if u.is_admin %}Revoke Admin{% else %}Make Admin{% endif %}
+                        </button>
+                    </form>
+                    {% if u.id != user.id %}
+                    <form method="POST" action="{{ url_for('admin_delete_user', user_id=u.id) }}" style="display: inline;" onsubmit="return confirm('Delete user {{ u.email }}?');">
+                        <button type="submit" class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;">Delete</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

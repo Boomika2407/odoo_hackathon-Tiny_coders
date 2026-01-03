@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}{{ trip.name }} - Dashboard{% endblock %}
+{% block content %}
+<h1>{{ trip.name }}</h1>
+<p style="color: #666; margin-bottom: 30px;">
+    📅 {{ trip.start_date.strftime('%B %d, %Y') }} - {{ trip.end_date.strftime('%B %d, %Y') }}
+</p>
+
+<div class="grid" style="grid-template-columns: repeat(4, 1fr); margin-bottom: 30px;">
+    <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <h3>${{ "%.2f"|format(trip.total_budget) }}</h3>
+        <p>Total Budget</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+        <h3>${{ "%.2f"|format(total_spent) }}</h3>
+        <p>Total Spent</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+        <h3>${{ "%.2f"|format(remaining) }}</h3>
+        <p>Remaining</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+        <h3>{{ trip.stops|length }}</h3>
+        <p>Total Stops</p>
+    </div>
+</div>
+
+<div style="display: flex; gap: 10px; margin-bottom: 30px;">
+    <a href="{{ url_for('add_stop', trip_id=trip.id) }}" class="btn btn-primary">+ Add Stop</a>
+    <a href="{{ url_for('trip_budget', trip_id=trip.id) }}" class="btn btn-success">💰 Budget Details</a>
+    <a href="{{ url_for('trip_calendar', trip_id=trip.id) }}" class="btn btn-warning">📅 Calendar</a>
+    <a href="{{ url_for('edit_trip', trip_id=trip.id) }}" class="btn btn-secondary">✏️ Edit Trip</a>
+    <button onclick="shareTrip()" class="btn btn-secondary">🔗 Share</button>
+</div>
+
+{% if trip.is_public %}
+<div class="alert alert-info">
+    <strong>Public Link:</strong> 
+    <a href="{{ url_for('public_trip', token=trip.public_token, _external=True) }}" target="_blank">
+        {{ url_for('public_trip', token=trip.public_token, _external=True) }}
+    </a>
+</div>
+{% endif %}
+
+<h2 style="margin-top: 40px; margin-bottom: 20px;">Trip Itinerary</h2>
+
+{% if trip.stops %}
+    {% for stop in trip.stops|sort(attribute='order_index') %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: start;">
+            <div>
+                <h3>{{ loop.index }}. {{ stop.city }}{% if stop.country %}, {{ stop.country }}{% endif %}</h3>
+                <p><strong>📅</strong> {{ stop.arrival_date.strftime('%b %d') }} - {{ stop.departure_date.strftime('%b %d, %Y') }}</p>
+                <p><strong>💰</strong> Budget: ${{ "%.2f"|format(stop.stop_budget) }}</p>
+            </div>
+            <div style="display: flex; gap: 5px;">
+                <a href="{{ url_for('add_activity', stop_id=stop.id) }}" class="btn btn-primary">+ Activity</a>
+                <a href="{{ url_for('edit_stop', stop_id=stop.id) }}" class="btn btn-warning">Edit</a>
+                <form method="POST" action="{{ url_for('delete_stop', stop_id=stop.id) }}" style="display: inline;" onsubmit="return confirm('Delete this stop?');">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+        
+        {% if stop.activities %}
+        <h4 style="margin-top: 20px; margin-bottom: 10px;">Activities:</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th>Activity</th>
+                    <th>Category</th>
+                    <th>Cost</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for activity in stop.activities %}
+                <tr>
+                    <td>
+                        <strong>{{ activity.name }}</strong><br>
+                        <small>{{ activity.description[:50] }}{% if activity.description|length > 50 %}...{% endif %}</small>
+                    </td>
+                    <td>{{ activity.category }}</td>
+                    <td>${{ "%.2f"|format(activity.cost) }}</td>
+                    <td>
+                        <a href="{{ url_for('edit_activity', activity_id=activity.id) }}" class="btn btn-warning" style="padding: 5px 10px; font-size: 12px;">Edit</a>
+                        <form method="POST" action="{{ url_for('delete_activity', activity_id=activity.id) }}" style="display: inline;" onsubmit="return confirm('Delete this activity?');">
+                            <button type="submit" class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color: #666; margin-top: 15px;">No activities yet. <a href="{{ url_for('add_activity', stop_id=stop.id) }}">Add one</a></p>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+<div class="card" style="text-align: center; padding: 40px;">
+    <h3>No stops added yet</h3>
+    <p>Start by adding your first destination!</p>
+    <a href="{{ url_for('add_stop', trip_id=trip.id) }}" class="btn btn-primary" style="margin-top: 20px;">Add First Stop</a>
+</div>
+{% endif %}
+
+<h3 style="margin-top: 40px; margin-bottom: 20px;">Budget Breakdown</h3>
+<div class="card">
+    <div style="display: flex; justify-content: space-around; text-align: center;">
+        <div>
+            <h4>${{ "%.2f"|format(category_breakdown.transport) }}</h4>
+            <p>🚗 Transport</p>
+        </div>
+        <div>
+            <h4>${{ "%.2f"|format(category_breakdown.stay) }}</h4>
+            <p>🏨 Stay</p>
+        </div>
+        <div>
+            <h4>${{ "%.2f"|format(category_breakdown.activities) }}</h4>
+            <p>🎭 Activities</p>
+        </div>
+        <div>
+            <h4>${{ "%.2f"|format(category_breakdown.meals) }}</h4>
+            <p>🍽️ Meals</p>
+        </div>
+        <div>
+            <h4>${{ "%.2f"|format(category_breakdown.other) }}</h4>
+            <p>📦 Other</p>
+        </div>
+    </div>
+</div>
+
+<script>
+function shareTrip() {
+    fetch("{{ url_for('share_trip', trip_id=trip.id) }}", {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'}
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.is_public) {
+            alert('Trip is now public! Link: ' + data.public_url);
+            location.reload();
+        } else {
+            alert('Trip is now private.');
+            location.reload();
+        }
+    });
+}
+</script>
+{% endblock %}

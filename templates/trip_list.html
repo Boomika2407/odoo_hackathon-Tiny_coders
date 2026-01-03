@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}My Trips - GlobeTrotter{% endblock %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <h1>My Trips</h1>
+    <a href="{{ url_for('add_trip') }}" class="btn btn-primary">+ New Trip</a>
+</div>
+
+{% if trips %}
+<div class="grid">
+    {% for trip in trips %}
+    <div class="card">
+        <h3>{{ trip.name }}</h3>
+        <p>{{ trip.description[:100] }}{% if trip.description|length > 100 %}...{% endif %}</p>
+        <p><strong>📅</strong> {{ trip.start_date.strftime('%b %d, %Y') }} - {{ trip.end_date.strftime('%b %d, %Y') }}</p>
+        <p><strong>💰</strong> Budget: ${{ "%.2f"|format(trip.total_budget) }}</p>
+        <p><strong>📍</strong> {{ trip.stops|length }} stops</p>
+        <p><strong>🎯</strong> {{ trip.stops | sum(attribute='activities') }} activities</p>
+
+        <div style="margin-top: 15px;">
+            <a href="{{ url_for('trip_dashboard', trip_id=trip.id) }}" class="btn btn-primary" style="margin-right: 5px;">Dashboard</a>
+            <a href="{{ url_for('edit_trip', trip_id=trip.id) }}" class="btn btn-warning" style="margin-right: 5px;">Edit</a>
+            <form method="POST" action="{{ url_for('delete_trip', trip_id=trip.id) }}" style="display: inline;" onsubmit="return confirm('Delete this trip?');">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 40px;">
+    <h3>No trips yet</h3>
+    <p>Start planning your first adventure!</p>
+    <a href="{{ url_for('add_trip') }}" class="btn btn-primary" style="margin-top: 20px;">Create Trip</a>
+</div>
+{% endif %}
+{% endblock %}

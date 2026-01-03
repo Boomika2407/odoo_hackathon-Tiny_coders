@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ trip.name }} - Public Itinerary{% endblock %}
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+    <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-align: center; padding: 40px;">
+        <h1 style="margin-bottom: 10px;">🌍 {{ trip.name }}</h1>
+        <p style="font-size: 18px; opacity: 0.9;">
+            📅 {{ trip.start_date.strftime('%B %d, %Y') }} - {{ trip.end_date.strftime('%B %d, %Y') }}
+        </p>
+        <p style="margin-top: 20px; opacity: 0.9;">{{ trip.description }}</p>
+    </div>
+
+    <div style="display: flex; gap: 10px; margin: 20px 0;">
+        {% if user %}
+        <form method="POST" action="{{ url_for('copy_trip', token=trip.public_token) }}" style="flex: 1;">
+            <button type="submit" class="btn btn-success" style="width: 100%;">📋 Copy This Trip to My Account</button>
+        </form>
+        {% else %}
+        <a href="{{ url_for('signup') }}" class="btn btn-primary" style="flex: 1; text-align: center;">Sign Up to Copy This Trip</a>
+        {% endif %}
+    </div>
+
+    <div class="grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 30px;">
+        <div class="card" style="text-align: center;">
+            <h3 style="color: #3498db; font-size: 32px;">{{ trip.stops|length }}</h3>
+            <p>Stops</p>
+        </div>
+        <div class="card" style="text-align: center;">
+            <h3 style="color: #e74c3c; font-size: 32px;">{{ trip.stops|sum(attribute='activities')|length }}</h3>
+            <p>Activities</p>
+        </div>
+        <div class="card" style="text-align: center;">
+            <h3 style="color: #27ae60; font-size: 32px;">${{ "%.2f"|format(total_spent) }}</h3>
+            <p>Est. Cost</p>
+        </div>
+    </div>
+
+    <h2 style="margin-top: 40px; margin-bottom: 20px;">Itinerary</h2>
+    
+    {% for stop in trip.stops|sort(attribute='order_index') %}
+    <div class="card">
+        <h3>{{ loop.index }}. {{ stop.city }}{% if stop.country %}, {{ stop.country }}{% endif %}</h3>
+        <p><strong>📅</strong> {{ stop.arrival_date.strftime('%b %d') }} - {{ stop.departure_date.strftime('%b %d, %Y') }}</p>
+        
+        {% if stop.activities %}
+        <h4 style="margin-top: 20px; margin-bottom: 10px;">Things to Do:</h4>
+        <ul style="list-style: none; padding: 0;">
+            {% for activity in stop.activities %}
+            <li style="background: #f8f9fa; padding: 10px; margin-bottom: 10px; border-radius: 5px; border-left: 3px solid #3498db;">
+                <strong>{{ activity.name }}</strong> 
+                <span style="float: right; color: #27ae60; font-weight: bold;">${{ "%.2f"|format(activity.cost) }}</span>
+                <p style="color: #666; margin: 5px 0 0 0;">{{ activity.description }}</p>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
